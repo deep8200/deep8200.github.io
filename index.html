@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darevo: focus timer that turns study into your story</title>
+<meta name="description" content="A calm focus timer for exam aspirants. Every focused minute opens a chapter of your story, with the voices of the people who believe in you. No account, no ads.">
+<meta property="og:title" content="Darevo: you are not just studying. You are becoming someone.">
+<meta property="og:description" content="A focus timer where every minute opens a chapter of your story.">
+<meta property="og:image" content="img/scene-21.png">
+<meta name="theme-color" content="#0D0A1E">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root {
+    --midnight: #0D0A1E; --night: #151129; --raised: #1C1736; --high: #251E47;
+    --violet: #C3ABFF; --violet-deep: #452A9E; --gold: #F6C768;
+    --ink: #ECE8FA; --muted: #B4ACD3; --line: #332C55;
+    --serif: Georgia, "Noto Serif", "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--midnight); color: var(--ink); font: 18px/1.6 var(--sans); }
+  img { max-width: 100%; display: block; }
+  a { color: var(--violet); }
+  .wrap { width: min(1080px, 100% - 40px); margin-inline: auto; }
+
+  header { position: absolute; inset: 0 0 auto; z-index: 3; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; padding-block: 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 600 24px var(--serif); }
+  .brand img { width: 36px; height: 36px; border-radius: 10px; }
+  header nav a { color: var(--ink); text-decoration: none; font-size: 15px; margin-left: 22px; opacity: .85; }
+  header nav a:hover { opacity: 1; }
+
+  .hero { position: relative; overflow: hidden; padding-block: 112px 40px;
+    background: radial-gradient(ellipse at 75% 30%, rgba(224,138,126,.28), transparent 55%), radial-gradient(ellipse at 10% 90%, rgba(91,58,154,.35), transparent 60%); }
+  .hero .wrap { display: grid; gap: 40px; align-items: center; grid-template-columns: 1fr 1.15fr; }
+  .art { position: relative; margin: 0; border-radius: 28px; overflow: hidden; aspect-ratio: 16 / 10;
+    border: 1px solid var(--line); box-shadow: 0 30px 90px rgba(0,0,0,.55), 0 0 80px rgba(246,199,104,.18); }
+  .art img { width: 100%; height: 100%; object-fit: cover; }
+  #leaves { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } .hero { padding-top: 96px; } }
+  h1 { font: 500 clamp(38px, 6vw, 68px)/1.08 var(--serif); margin: 0 0 18px; max-width: 14ch; text-wrap: balance; }
+  .lead { font-size: clamp(18px, 2.2vw, 21px); color: var(--ink); max-width: 36em; margin: 0 0 30px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .button { display: inline-flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 26px; border-radius: 999px;
+    background: linear-gradient(90deg, var(--violet), #D7B9E6); color: #1A0F45; font-weight: 600; text-decoration: none;
+    box-shadow: 0 0 28px rgba(195,171,255,.35); transition: transform .15s ease, box-shadow .2s ease; }
+  .button:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(195,171,255,.5); }
+  .button:active { transform: scale(.97); }
+  .note { color: var(--muted); font-size: 15px; }
+
+  section { padding-block: 88px; }
+  .eyebrow { color: var(--gold); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; font-weight: 600; margin: 0 0 10px; }
+  h2 { font: 500 clamp(30px, 4vw, 44px)/1.15 var(--serif); margin: 0 0 18px; text-wrap: balance; }
+  .intro { color: var(--muted); max-width: 40em; margin: 0 0 44px; }
+
+  .steps { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card { background: var(--raised); border: 1px solid var(--line); border-radius: 24px; padding: 28px; }
+  .card .num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--violet-deep);
+    color: var(--gold); font: 600 18px var(--serif); margin-bottom: 16px; }
+  .card h3 { margin: 0 0 8px; font-size: 20px; }
+  .card p { margin: 0; color: var(--muted); }
+
+  .story { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .chapter { margin: 0; background: var(--raised); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+  .chapter img { aspect-ratio: 16 / 10; object-fit: cover; width: 100%; }
+  .chapter figcaption { padding: 16px 20px 20px; }
+  .chapter b { display: block; color: var(--gold); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+
+  .screens { display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; }
+  .phone { width: 240px; padding: 10px; border-radius: 38px; background: #050310; border: 1px solid var(--line);
+    box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 60px rgba(91,58,154,.25); }
+  .phone img { border-radius: 30px; }
+  .phone:nth-child(2) { transform: translateY(-24px); }
+  .screens p { text-align: center; color: var(--muted); font-size: 15px; margin: 14px 0 0; }
+
+  .split { display: grid; gap: 48px; align-items: center; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .people { background: radial-gradient(ellipse at 50% 85%, rgba(246,199,104,.25), transparent 60%), var(--high);
+    border: 1px solid var(--line); border-radius: 28px; padding: 36px 28px 22px; }
+
+  ul.ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  ul.ticks li { padding-left: 34px; position: relative; }
+  ul.ticks li::before { content: ""; position: absolute; left: 0; top: 6px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%232B1E00' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
+
+  .exams { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .exams span { border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 15px; color: var(--muted); }
+
+  .closing { text-align: center; background: radial-gradient(ellipse at 50% 120%, rgba(224,138,126,.35), transparent 60%); }
+  .closing h2 { margin-inline: auto; max-width: 18ch; }
+  .closing .cta { justify-content: center; }
+
+  footer { border-top: 1px solid var(--line); padding-block: 36px; color: var(--muted); font-size: 15px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between; }
+  footer a { color: var(--muted); }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s cubic-bezier(.05,.7,.1,1); }
+  .reveal.shown { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .button { transition: none; }
+  }
+  @media (max-width: 640px) {
+    header nav a:not(:last-child) { display: none; }
+    section { padding-block: 64px; }
+    .phone { width: 200px; }
+    .phone:nth-child(2) { transform: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="img/icon.png" alt="">Darevo</a>
+    <nav><a href="#how">How it works</a><a href="#private">Privacy</a><a href="#get">Get Darevo</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+      <h1>You are not just studying. You are becoming someone.</h1>
+      <p class="lead">Darevo is a calm focus timer for exam aspirants. Every focused minute opens the next chapter of your story, from the first evening at your desk to the day your dream comes true.</p>
+      <div class="cta">
+        <a class="button" href="#get">Coming soon to Google Play</a>
+        <span class="note">Free to start. No account. No ads.</span>
+      </div>
+      </div>
+      <figure class="art"><img src="img/scene-21.png" alt="A storybook scene at sunset: a young man smiling with his family under an autumn tree"><canvas id="leaves" aria-hidden="true"></canvas></figure>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <p class="eyebrow reveal">How it works</p>
+      <h2 class="reveal">Small sessions. A story that keeps moving.</h2>
+      <p class="intro reveal">Hard exams take months. Darevo makes each day feel like progress, without guilt when a day goes badly.</p>
+      <div class="steps">
+        <div class="card reveal"><div class="num">1</div><h3>Name your dream</h3><p>UPSC, State PSC, government jobs, JEE, NEET, CA or your own goal. Add the reason it matters to you.</p></div>
+        <div class="card reveal"><div class="num">2</div><h3>Focus, and the story moves</h3><p>Pick 10 to 90 minutes. Every session lights a lamp on your path and opens chapters drawn just for your dream.</p></div>
+        <div class="card reveal"><div class="num">3</div><h3>Hear who you do it for</h3><p>Add a photo and a voice note from someone who believes in you. Hear it when you drift, and when you win.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="eyebrow reveal">Your story</p>
+      <h2 class="reveal">24 chapters, and you are in every one.</h2>
+      <p class="intro reveal">The scenes move: rain on the window, snow at night, lanterns in the morning, autumn leaves when you get there. Hard chapters stay honest, because setbacks are part of every real story.</p>
+      <div class="story">
+        <figure class="chapter reveal"><img src="img/scene-1.png" alt="Evening scene with a street lamp and a rising sun" loading="lazy"><figcaption><b>Chapter 1</b>The dream gets a name</figcaption></figure>
+        <figure class="chapter reveal"><img src="img/scene-5.png" alt="Morning scene with floating lanterns" loading="lazy"><figcaption><b>Chapter 5</b>Seven mornings in a row</figcaption></figure>
+        <figure class="chapter reveal"><img src="img/scene-15.png" alt="Night study scene with snow falling outside the window" loading="lazy"><figcaption><b>Chapter 15</b>Again, and again</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="eyebrow reveal">Inside the app</p>
+      <h2 class="reveal">Calm when you study. Warm when you rest.</h2>
+      <p class="intro reveal">The timer stays still so nothing pulls your eyes. Breaks breathe with you while leaves drift by.</p>
+      <div class="screens">
+        <div class="reveal"><div class="phone"><img src="img/screen-today.png" alt="Today screen with the dream card and session lengths" loading="lazy"></div><p>Today</p></div>
+        <div class="reveal"><div class="phone"><img src="img/screen-break.png" alt="Break screen with a breathing circle" loading="lazy"></div><p>Breaks</p></div>
+        <div class="reveal"><div class="phone"><img src="img/screen-character.png" alt="Character picker with hair, skin and clothes" loading="lazy"></div><p>Your character</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <div class="people reveal"><img src="img/people.png" alt="Three storybook characters, one waving" loading="lazy"></div>
+      <div>
+        <p class="eyebrow reveal">Made to look like you</p>
+        <h2 class="reveal">Pick your hair, skin and clothes.</h2>
+        <p class="intro reveal">Curly, braided, turban or hijab, with or without glasses. Your character walks every chapter, cheers when you finish a session and waves from your home screen.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="private">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow reveal">Kind and private</p>
+        <h2 class="reveal">Everything stays on your phone.</h2>
+        <p class="intro reveal">No account and no server. We cannot see your goals, photos or voices, and we never will. <a href="privacy/">Read the privacy policy</a>.</p>
+      </div>
+      <ul class="ticks reveal">
+        <li>No ads, no tracking, no selling your data</li>
+        <li>Blocks the apps you choose, only while you focus</li>
+        <li>Streaks with a rest day, because life happens</li>
+        <li>No insults or guilt. A bad day never erases progress.</li>
+        <li>Free help lines, one tap away</li>
+        <li>English, हिन्दी, தமிழ், తెలుగు, Español, Português, Bahasa Indonesia</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="get" class="closing">
+    <div class="wrap">
+      <h2 class="reveal">Start the first chapter tonight.</h2>
+      <p class="intro reveal" style="margin-inline:auto">Darevo is coming to Google Play. The timer, streaks, the first 6 chapters, family moments and blocking for 3 apps are free. Darevo Pro opens all 24 chapters and every wisdom pack.</p>
+      <div class="cta reveal">
+        <a class="button" href="mailto:CONTACT_EMAIL?subject=Tell%20me%20when%20Darevo%20launches">Tell me when it launches</a>
+      </div>
+      <div class="exams reveal" style="justify-content:center">
+        <span>UPSC</span><span>State PSC</span><span>SSC, Railways, Banks</span><span>JEE</span><span>NEET</span><span>CA</span><span>SAT / ACT</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Darevo. Not affiliated with any exam authority.</span>
+    <span><a href="privacy/">Privacy policy</a> · <a href="mailto:CONTACT_EMAIL">CONTACT_EMAIL</a></span>
+  </div>
+</footer>
+
+<script>
+  // Cards rise in as you scroll to them.
+  const reveal = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('shown'); reveal.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+
+  // Autumn leaves drifting over the opening scene. Still, if the visitor prefers less motion.
+  (() => {
+    const canvas = document.getElementById('leaves');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = canvas.getContext('2d');
+    const colours = ['#D9503E', '#E8794A', '#F2A65A', '#F6C768', '#B8452F'];
+    let w, h, leaves, running = true;
+    function size() {
+      const r = devicePixelRatio || 1;
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      canvas.width = w * r; canvas.height = h * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+      const n = Math.round(Math.min(18, w / 40));
+      leaves = Array.from({ length: n }, (_, i) => ({
+        x: ((0.13 + i * 0.618) % 1) * w, y: Math.random() * h, s: 7 + Math.random() * 8,
+        v: 18 + Math.random() * 22, sway: Math.random() * 6.28, spin: Math.random() * 6.28,
+        c: colours[i % colours.length],
+      }));
+    }
+    function leaf(l, t) {
+      ctx.save();
+      ctx.translate(l.x + Math.sin(t * .8 + l.sway) * 26, l.y);
+      ctx.rotate(Math.sin(t * 1.1 + l.spin) * 1.2);
+      ctx.scale(Math.cos(t * 1.6 + l.spin), 1);
+      ctx.fillStyle = l.c;
+      ctx.beginPath(); ctx.moveTo(0, -l.s);
+      ctx.quadraticCurveTo(l.s * .8, 0, 0, l.s); ctx.quadraticCurveTo(-l.s * .8, 0, 0, -l.s); ctx.fill();
+      ctx.strokeStyle = 'rgba(80,30,20,.35)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, -l.s); ctx.lineTo(0, l.s * 1.2); ctx.stroke();
+      ctx.restore();
+    }
+    let last = performance.now();
+    function frame(now) {
+      if (!running) return;
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      const t = now / 1000;
+      ctx.clearRect(0, 0, w, h);
+      for (const l of leaves) {
+        l.y += l.v * dt;
+        if (l.y > h + 20) { l.y = -20; }
+        leaf(l, t);
+      }
+      requestAnimationFrame(frame);
+    }
+    size(); addEventListener('resize', size);
+    // Rest when the opening scene is out of sight.
+    new IntersectionObserver(([e]) => { const was = running; running = e.isIntersecting; if (running && !was) { last = performance.now(); requestAnimationFrame(frame); } })
+      .observe(canvas);
+    requestAnimationFrame(frame);
+  })();
+</script>
+</body>
+</html>
